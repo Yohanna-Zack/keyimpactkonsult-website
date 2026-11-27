@@ -32,7 +32,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         form.id = "contactForm-" + (formIndex + 1);
-        form.dataset.endpoint = placeholder.dataset.endpoint || "";
 
         const fields = Array.from(form.querySelectorAll("[data-field]"));
         const errors = Array.from(form.querySelectorAll("[data-error-for]"));
@@ -61,9 +60,6 @@ document.addEventListener("DOMContentLoaded", function () {
         errors.forEach(function (error) {
             error.setAttribute("aria-live", "polite");
         });
-
-        const submitButton = form.querySelector('button[type="submit"]');
-        const status = form.querySelector(".form-status");
 
         function setFieldError(field, message) {
             const error = errorByName.get(field.dataset.field);
@@ -94,24 +90,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return !message;
         }
 
-        function showStatus(message, state, includeEmailLink) {
-            if (!status) {
-                return;
-            }
-
-            status.dataset.state = state;
-            status.classList.add("visible");
-            status.textContent = message;
-
-            if (includeEmailLink) {
-                status.append(" ");
-                const emailLink = document.createElement("a");
-                emailLink.href = "mailto:keyimpactkonsult@gmail.com";
-                emailLink.textContent = "Email us instead.";
-                status.append(emailLink);
-            }
-        }
-
         fields.forEach(function (field) {
             field.addEventListener("input", function () {
                 validateField(field);
@@ -122,76 +100,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     validateField(field);
                 }
             });
-        });
-
-        form.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            if (form.dataset.submitting === "true") {
-                return;
-            }
-
-            const isValid = fields.reduce(function (valid, field) {
-                return validateField(field) && valid;
-            }, true);
-
-            if (!isValid) {
-                const firstInvalidField = fields.find(function (field) {
-                    return field.getAttribute("aria-invalid") === "true";
-                });
-                if (firstInvalidField) {
-                    firstInvalidField.focus();
-                }
-                return;
-            }
-
-            if (form.elements.namedItem("bot-field").value.trim()) {
-                showStatus("We could not submit your message. Please try again.", "error", true);
-                return;
-            }
-
-            if (!form.dataset.endpoint) {
-                showStatus("This form is not connected to a submission service yet.", "error", true);
-                return;
-            }
-
-            form.dataset.submitting = "true";
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.textContent = "Sending…";
-            }
-            if (status) {
-                status.classList.remove("visible");
-                status.textContent = "";
-            }
-
-            fetch(form.dataset.endpoint, {
-                method: "POST",
-                body: new FormData(form),
-                headers: { Accept: "application/json" }
-            })
-                .then(function (response) {
-                    if (!response.ok) {
-                        throw new Error("Contact form submission failed with status " + response.status);
-                    }
-
-                    showStatus("Thank you for your message. We will get back to you soon.", "success", false);
-                    form.reset();
-                    fields.forEach(function (field) {
-                        setFieldError(field, "");
-                    });
-                })
-                .catch(function (error) {
-                    console.error("Contact form submission failed.", error);
-                    showStatus("We could not send your message. Please try again.", "error", true);
-                })
-                .finally(function () {
-                    form.dataset.submitting = "false";
-                    if (submitButton) {
-                        submitButton.disabled = false;
-                        submitButton.textContent = "Send Message";
-                    }
-                });
         });
     }
 });
