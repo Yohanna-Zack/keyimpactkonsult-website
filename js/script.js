@@ -31,6 +31,30 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    // Keep the Khalifa and Rapha descriptions independent.
+    const partnerDescriptionButtons = document.querySelectorAll(
+        '[data-bs-target="#khalifaMedicalServicesDescription"],' +
+        '[data-bs-target="#raphaSpecialistHospitalDescription"]'
+    );
+
+    partnerDescriptionButtons.forEach(function (button) {
+        const description = document.querySelector(
+            button.dataset.bsTarget
+        );
+
+        if (!description) {
+            return;
+        }
+
+        description.addEventListener("shown.bs.collapse", function () {
+            button.textContent = "Read less";
+        });
+
+        description.addEventListener("hidden.bs.collapse", function () {
+            button.textContent = "Read more";
+        });
+    });
+
     // Highlight the active homepage section while scrolling.
     const sections = document.querySelectorAll(
         "header[id], section[id]"

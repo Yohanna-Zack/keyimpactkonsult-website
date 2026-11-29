@@ -797,6 +797,10 @@ button:focus-visible {
     transform: translateY(-3px);
 }
 
+.partner-logo-card-separate {
+    height: fit-content;
+}
+
 .partner-logo-image {
     display: block;
     width: 100%;
