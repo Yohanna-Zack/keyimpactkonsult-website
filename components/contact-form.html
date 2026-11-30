@@ -2,15 +2,7 @@
     <h2>Send us a message</h2>
     <p class="contact-form-intro">Tell us a little about what you need, and our team will be in touch.</p>
 
-    <form name="contact"
-          method="POST"
-          action="/success.html"
-          data-netlify="true"
-          netlify-honeypot="bot-field"
-          class="contact-form"
-          netlify>
-        <input type="hidden" name="form-name" value="contact">
-
+    <form name="contact" class="contact-form">
         <div class="form-grid">
             <div class="form-field">
                 <label data-label-for="fullName">FullName <span aria-hidden="true">*</span></label>
@@ -43,9 +35,9 @@
             </div>
         </div>
 
-        <div hidden>
+        <div class="contact-form-honeypot" aria-hidden="true">
             <label>Leave this field empty:
-                <input name="bot-field">
+                <input name="bot-field" type="text" tabindex="-1" autocomplete="off">
             </label>
         </div>
 
