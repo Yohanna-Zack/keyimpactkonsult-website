@@ -3,7 +3,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     formPlaceholders.forEach(function (placeholder, placeholderIndex) {
         const componentPath = placeholder.dataset.contactForm || "components/contact-form.html";
-        const endpoint = placeholder.dataset.endpoint || "/api/contact";
 
         fetch(componentPath)
             .then(function (response) {
@@ -15,20 +14,27 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .then(function (markup) {
                 placeholder.innerHTML = markup;
-                initializeContactForm(placeholder, placeholderIndex, endpoint);
+                initializeContactForm(placeholder, placeholderIndex);
             })
             .catch(function (error) {
                 console.error("Unable to load the contact form component.", error);
-                placeholder.textContent = "The contact form could not be loaded. Please email keyimpactkonsult@gmail.com.";
+                placeholder.textContent = "The contact form could not be loaded. Please try again later.";
+                if (error instanceof TypeError) {
+                    placeholder.append(" ");
+                    const emailLink = document.createElement("a");
+                    emailLink.href = "mailto:keyimpactkonsult@gmail.com";
+                    emailLink.textContent = "Email us instead.";
+                    placeholder.append(emailLink);
+                }
             });
     });
 
-    function initializeContactForm(placeholder, formIndex, endpoint) {
+    function initializeContactForm(placeholder, formIndex) {
         const form = placeholder.querySelector(".contact-form");
 
         if (!form) {
             console.error("The contact form component does not contain a .contact-form element.");
-            placeholder.textContent = "The contact form is unavailable. Please email keyimpactkonsult@gmail.com.";
+            placeholder.textContent = "The contact form is unavailable. Please try again later.";
             return;
         }
 
@@ -109,11 +115,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const submitButton = form.querySelector('button[type="submit"]');
         const status = form.querySelector(".form-status");
-        const honeypot = form.querySelector('[name="bot-field"]');
         const originalButtonText = submitButton ? submitButton.textContent : "";
         let isSubmitting = false;
 
-        function showStatus(message, state) {
+        function showStatus(message, state, includeEmailLink) {
             if (!status) {
                 return;
             }
@@ -121,6 +126,14 @@ document.addEventListener("DOMContentLoaded", function () {
             status.textContent = message;
             status.dataset.state = state;
             status.classList.add("visible");
+
+            if (includeEmailLink) {
+                status.append(" ");
+                const emailLink = document.createElement("a");
+                emailLink.href = "mailto:keyimpactkonsult@gmail.com";
+                emailLink.textContent = "Email us instead.";
+                status.append(emailLink);
+            }
         }
 
         form.addEventListener("submit", async function (event) {
@@ -142,36 +155,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 submitButton.textContent = "Sending...";
             }
             if (status) {
-                status.classList.remove("visible");
-                status.textContent = "";
+                showStatus("Sending your message…", "loading", false);
             }
 
             try {
-                const response = await fetch(endpoint, {
+                const response = await fetch(form.action, {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json"
-                    },
-                    body: JSON.stringify({
-                        fullName: form.elements.fullName.value.trim(),
-                        email: form.elements.email.value.trim(),
-                        phone: form.elements.phone.value.trim(),
-                        subject: form.elements.subject.value.trim(),
-                        message: form.elements.message.value.trim(),
-                        "bot-field": honeypot ? honeypot.value : ""
-                    })
+                    body: new FormData(form),
+                    headers: { Accept: "application/json" }
                 });
-                const result = await response.json().catch(function () {
-                    return null;
-                });
+                const result = await response.json();
 
                 if (!response.ok || !result || result.success !== true) {
-                    throw new Error(
-                        result && result.error
-                            ? result.error
-                            : "We couldn't send your message. Please try again or email keyimpactkonsult@gmail.com."
-                    );
+                    throw new Error("The contact form service rejected the submission.");
                 }
 
                 form.reset();
@@ -180,11 +176,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
                 showStatus("Thank you. Your message has been sent successfully.", "success");
             } catch (error) {
+                const networkError = error instanceof TypeError;
                 showStatus(
-                    error.name === "TypeError"
-                        ? "We couldn't send your message. Please try again or email keyimpactkonsult@gmail.com."
-                        : error.message,
-                    "error"
+                    networkError
+                        ? "We couldn't connect to send your message. Please try again."
+                        : "We couldn't send your message. Please try again.",
+                    "error",
+                    networkError
                 );
             } finally {
                 isSubmitting = false;

@@ -2,11 +2,17 @@
     <h2>Send us a message</h2>
     <p class="contact-form-intro">Tell us a little about what you need, and our team will be in touch.</p>
 
-    <form name="contact" class="contact-form">
+    <form action="https://api.web3forms.com/submit"
+          method="POST"
+          name="contact"
+          class="contact-form"
+          novalidate>
+        <input type="hidden" name="access_key" value="a108eea2-2f1c-4bf0-9231-e4052c773133">
+
         <div class="form-grid">
             <div class="form-field">
                 <label data-label-for="fullName">FullName <span aria-hidden="true">*</span></label>
-                <input data-field="fullName" name="fullName" type="text" autocomplete="name" maxlength="120" required>
+                <input data-field="fullName" name="name" type="text" autocomplete="name" maxlength="120" required>
                 <span class="field-error" data-error-for="fullName"></span>
             </div>
 
@@ -33,12 +39,6 @@
                 <textarea data-field="message" name="message" rows="5" maxlength="5000" required></textarea>
                 <span class="field-error" data-error-for="message"></span>
             </div>
-        </div>
-
-        <div class="contact-form-honeypot" aria-hidden="true">
-            <label>Leave this field empty:
-                <input name="bot-field" type="text" tabindex="-1" autocomplete="off">
-            </label>
         </div>
 
         <div class="form-actions">

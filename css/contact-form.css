@@ -130,6 +130,11 @@
     color: #0B6D63;
 }
 
+.contact-form .form-status[data-state="loading"] {
+    background: #EEF5FA;
+    color: var(--kik-navy);
+}
+
 .contact-form .form-status[data-state="error"] {
     background: #FFF0F1;
     color: #922431;
@@ -144,15 +149,6 @@
     margin: 0.9rem 0 0;
     color: var(--kik-muted);
     font-size: 0.82rem;
-}
-
-.contact-form-honeypot {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
 }
 
 [data-contact-form]:empty::before {
